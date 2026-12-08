@@ -1,0 +1,18 @@
+services:
+  denkibridge:
+    build:
+      context: ./denkibridge
+      dockerfile: Dockerfile
+    container_name: denkibridge
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - WEB_HOST=0.0.0.0
+      - WEB_PORT=8099
+    ports:
+      - "8099:8099"
+    # 実機 Wi-SUN ドングルを接続する場合は以下の devices コメントを解除してください
+    # devices:
+    #   - "/dev/ttyUSB0:/dev/ttyUSB0"

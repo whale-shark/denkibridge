@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DenkiBridge — Wi-SUN Smart Meter Monitor</title>
+  <link rel="stylesheet" href="static/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">⚡</span>
+      <div>
+        <div class="brand-title">
+          <h1>DenkiBridge</h1>
+          <span id="app-version" class="version-badge">v--</span>
+        </div>
+        <p class="subtitle">Wi-SUN Route-B / ECHONET Lite (0x0288)</p>
+      </div>
+    </div>
+    <div class="status-pills">
+      <span id="pill-wisun" class="pill pill-muted">Wi-SUN: --</span>
+      <span id="pill-mqtt" class="pill pill-muted">MQTT: --</span>
+      <span id="pill-mock" class="pill pill-warn hidden">MOCK MODE</span>
+    </div>
+    <div class="actions">
+      <button id="btn-poll" class="btn btn-primary" type="button">今すぐ取得</button>
+      <button id="btn-reconnect" class="btn btn-secondary" type="button">再接続</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="alert-box" class="alert hidden"></div>
+
+    <!-- KPI Cards -->
+    <section class="grid-kpi" aria-label="リアルタイム計測値">
+      <article class="card kpi-card kpi-accent">
+        <div class="kpi-label">瞬時電力 (0xE7)</div>
+        <div class="kpi-value"><span id="val-power">--</span><span class="unit">W</span></div>
+        <div class="kpi-meta" id="meta-updated">最終更新: --</div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-label">瞬時電流 (0xE8)</div>
+        <div class="kpi-dual">
+          <div>
+            <span class="sub-label">R相</span>
+            <span class="kpi-sub-value" id="val-current-r">--</span><span class="unit-sm">A</span>
+          </div>
+          <div>
+            <span class="sub-label">T相</span>
+            <span class="kpi-sub-value" id="val-current-t">--</span><span class="unit-sm">A</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-label">積算電力量・買電 (0xE0)</div>
+        <div class="kpi-value"><span id="val-normal">--</span><span class="unit">kWh</span></div>
+        <div class="kpi-meta" id="meta-fixed-normal">定時(0xEA): --</div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-label">積算電力量・売電 (0xE3)</div>
+        <div class="kpi-value"><span id="val-reverse">--</span><span class="unit">kWh</span></div>
+        <div class="kpi-meta" id="meta-fixed-reverse">定時(0xEB): --</div>
+      </article>
+    </section>
+
+    <!-- 30-min History Chart -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2>30分毎 電力使用量履歴 (0xE2 / 0xE4)</h2>
+          <p class="muted" id="history-subtitle">当日 (0日前) の30分差分 [kWh]</p>
+        </div>
+        <div class="history-controls">
+          <label for="day-offset">対象日:</label>
+          <select id="day-offset">
+            <option value="0">当日 (0日前)</option>
+            <option value="1">昨日 (1日前)</option>
+            <option value="2">2日前</option>
+            <option value="3">3日前</option>
+            <option value="7">7日前</option>
+          </select>
+          <button id="btn-fetch-history" class="btn btn-secondary btn-sm" type="button">履歴取得</button>
+        </div>
+      </div>
+      <div id="history-chart" class="chart-wrap">
+        <p class="muted">履歴データ待機中...</p>
+      </div>
+    </section>
+
+    <!-- Device Info & All Properties -->
+    <section class="grid-two">
+      <article class="card">
+        <h2>メータ機器情報・接続診断</h2>
+        <dl class="kv-list" id="device-info-list"></dl>
+        <h3 class="sub-heading">サポート Get プロパティマップ (0x9F)</h3>
+        <div id="epc-badges" class="badge-list"></div>
+      </article>
+
+      <article class="card">
+        <h2>取得済み ECHONET Lite プロパティ一覧</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>EPC</th>
+                <th>プロパティ名</th>
+                <th>デコード値</th>
+              </tr>
+            </thead>
+            <tbody id="raw-props-body">
+              <tr><td colspan="3" class="muted">データ待機中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- Recent Logs -->
+    <section class="card">
+      <div class="section-header">
+        <h2>イベントログ</h2>
+        <button id="btn-refresh-logs" class="btn btn-secondary btn-sm" type="button">更新</button>
+      </div>
+      <pre id="log-viewer" class="log-viewer">読み込み中...</pre>
+    </section>
+  </main>
+
+  <script src="static/app.js"></script>
+</body>
+</html>
