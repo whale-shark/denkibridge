@@ -31,7 +31,7 @@ cd denkibridge && .venv/bin/pytest
 
 | 場面 | ブランチ / 操作 | CI・Docker Hub への反映 |
 |---|---|---|
-| 小規模な修正・ドキュメント更新 | `main` へ直接コミット＆push | テスト通過後、Docker Hub に `:edge`・`:sha-<7桁>` を公開（`:latest` は更新しない） |
+| 小規模な修正・ドキュメント更新 | `main` へ直接コミット＆push | テスト（`ci.yml`）のみ実行。Docker Hub へはプッシュしない（`:edge` が必要な場合は `docker.yml` を手動実行） |
 | 機能追加・大きな変更・並行作業 | 短命ブランチ（`feat/<内容>`, `fix/<内容>`）で作業し、`main` へマージ後にブランチ削除 | PR 時はテスト（`ci.yml`）のみ実行。Docker Hub へはプッシュしない |
 | 安定版リリース | `main` 上でバージョン更新し、SemVer タグ `vX.Y.Z` を push | ソース版数とタグの一致検証・テスト通過後、Docker Hub に `:X.Y.Z`・`:X.Y`・`:latest`・`:sha-<7桁>` を公開（プレリリース `-rc.1` 等は `:latest` を更新しない） |
 

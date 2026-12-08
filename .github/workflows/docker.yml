@@ -1,8 +1,9 @@
 name: Docker Publish
 
+# 実機検証フェーズでの Actions 実行枠・Docker Hub 制限消費を避けるため、
+# 通常開発の main push ではビルドせず、リリース用タグ (v*) または手動実行時のみ公開する。
 on:
   push:
-    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 

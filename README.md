@@ -36,8 +36,9 @@ docker compose up --build
 
 GitHub Actions（`.github/workflows/docker.yml`）に `DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN` シークレットを設定すると、マルチアーキテクチャ（`linux/amd64`, `linux/arm64`）イメージが自動公開されます。
 
-- **`main` ブランチへのプッシュ**: `:edge`・`:sha-<7桁>` を公開（`:latest` は更新しません）
+- **`main` ブランチへのプッシュ**: CI テスト（`.github/workflows/ci.yml`）のみ実行し、Docker ビルドは行いません
 - **`vX.Y.Z` タグのプッシュ（SemVer）**: ソース版数とタグの一致検証およびテスト通過後、`:X.Y.Z`・`:X.Y`・`:latest`・`:sha-<7桁>` を公開（`-rc.1` 等のプレリリースは `:latest` を更新しません）
+- **手動実行（`workflow_dispatch`）**: `main` ブランチから手動実行した場合に `:edge`・`:sha-<7桁>` を公開します
 
 ビルド時に `APP_VERSION` が引き渡され、OCI イメージラベル（`org.opencontainers.image.version`）および Web UI 上のバージョン表示（例: `v1.0.0` / `edge`）に自動で反映されます。
 
