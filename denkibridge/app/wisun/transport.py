@@ -130,7 +130,7 @@ class SerialLineTransport(LineTransport):
                             buf.clear()
                     else:
                         buf.append(b)
-            except (serial.SerialException, OSError) as exc:
+            except (serial.SerialException, OSError, TypeError, AttributeError) as exc:
                 if not self._stop_event.is_set():
                     logger.error("Serial reader error: %s", exc)
                     self._enqueue_threadsafe(TransportError(f"Serial read failed: {exc}"))
@@ -164,6 +164,9 @@ class SerialLineTransport(LineTransport):
 
     async def close(self) -> None:
         self._stop_event.set()
+        if self._reader_thread and self._reader_thread.is_alive():
+            await asyncio.to_thread(self._reader_thread.join, 2.0)
+        self._reader_thread = None
         ser = self._serial
         self._serial = None
         if ser is not None:
@@ -171,7 +174,4 @@ class SerialLineTransport(LineTransport):
                 await asyncio.to_thread(ser.close)
             except Exception as exc:
                 logger.debug("Ignoring error while closing serial port: %s", exc)
-        if self._reader_thread and self._reader_thread.is_alive():
-            await asyncio.to_thread(self._reader_thread.join, 2.0)
-        self._reader_thread = None
         logger.info("Serial port closed: %s", self._port)

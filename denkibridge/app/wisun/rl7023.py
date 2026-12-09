@@ -200,6 +200,16 @@ class RL7023Client:
                         self._rate_limit_clear.set()
                         continue
                     if code in DISCONNECT_EVENTS:
+                        if self.status.state not in (
+                            ConnectionState.CONNECTED,
+                            ConnectionState.RATE_LIMITED,
+                        ):
+                            logger.debug(
+                                "Ignoring stale PANA disconnect EVENT %s while in state %s",
+                                code,
+                                self.status.state.value,
+                            )
+                            continue
                         logger.warning("Wi-SUN PANA session lost (EVENT %s)", code)
                         self._disconnected_event.set()
                         self.status.state = ConnectionState.DISCONNECTED
@@ -377,6 +387,7 @@ class RL7023Client:
                 self._cached_pan_id = pan_id
                 self._cached_ipv6 = ipv6
 
+            self._disconnected_event.clear()
             self.status.state = ConnectionState.CONNECTED
             self.status.channel = self._cached_channel
             self.status.connected_since = datetime.now(timezone.utc)

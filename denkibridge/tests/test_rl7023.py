@@ -148,3 +148,41 @@ async def test_rl7023_connect_poll_and_disconnect_events() -> None:
     assert client.status.state == ConnectionState.DISCONNECTED
 
     await client.disconnect()
+
+
+@pytest.mark.asyncio
+async def test_rl7023_ignores_stale_event27_during_connect() -> None:
+    """Stale EVENT 27 emitted during SKTERM/SKJOIN must not break the newly established session."""
+
+    class StaleEvent27Transport(FakeRL7023Transport):
+        async def write(self, data: bytes) -> None:
+            if data.startswith(b"SKTERM"):
+                self.sent_commands.append(data)
+                self.inject_line(f"EVENT 27 {DUMMY_IPV6}")
+                self.inject_line("OK")
+                return
+            if data.startswith(b"SKJOIN"):
+                self.sent_commands.append(data)
+                self.inject_line("OK")
+                self.inject_line(f"EVENT 27 {DUMMY_IPV6}")
+                self.inject_line(f"EVENT 25 {DUMMY_IPV6}")
+                return
+            await super().write(data)
+
+    transport = StaleEvent27Transport()
+    client = RL7023Client(
+        bid="00000000000000000000000000000000",
+        pwd="DUMMYPASS123",
+        transport=transport,
+        response_timeout=3.0,
+    )
+
+    await client.connect()
+    assert client.is_connected is True
+    assert client.status.state == ConnectionState.CONNECTED
+
+    await client.load_device_info()
+    reading = await client.poll_realtime()
+    assert reading.instantaneous_power_w == 840
+
+    await client.disconnect()
